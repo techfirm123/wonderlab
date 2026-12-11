@@ -5,7 +5,6 @@ import {
 } from "react";
 
 import AppIcon from "../../components/ui/AppIcon";
-
 import ExperienceArtwork from "../catalogue/ExperienceArtwork";
 
 import type {
@@ -13,9 +12,12 @@ import type {
 } from "../catalogue/experience.types";
 
 import {
+  getLatestDemoRun,
   listRegisteredExperiences,
+  resumeDemoRun,
   startDemoRun,
   getErrorMessage,
+  type DemoRunView,
 } from "./runtime/experience-runtime";
 
 import "./ExperiencePreviewDialog.css";
@@ -34,9 +36,7 @@ export default function ExperiencePreviewDialog({
   onClose,
 }: ExperiencePreviewDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
-
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-
   const onCloseRef = useRef(onClose);
 
   const [runtimeAvailable, setRuntimeAvailable] =
@@ -48,32 +48,47 @@ export default function ExperiencePreviewDialog({
   const [launching, setLaunching] =
     useState(false);
 
+  const [activeRun, setActiveRun] =
+    useState<DemoRunView | null>(null);
+
+  const [sessionLookupFailed, setSessionLookupFailed] =
+    useState(false);
+
   const [launchError, setLaunchError] =
     useState<string | null>(null);
 
   const experienceId = experience?.id;
 
-  // Keep the latest close callback without
-  // reinstalling the keyboard event listener.
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
-  // Check whether this experience is registered
-  // and available in the native Rust runtime.
   useEffect(() => {
-    if (!experienceId) {
+    if (
+      typeof experienceId !== "string" ||
+      experienceId.length === 0
+    ) {
       setRuntimeAvailable(false);
+      setActiveRun(null);
+      setSessionLookupFailed(false);
+      setCheckingRegistry(false);
+      setLaunchError(null);
       return;
     }
+
+    // Explicit annotation guarantees a string inside
+    // the asynchronous function below.
+    const selectedExperienceId: string = experienceId;
 
     let active = true;
 
     setCheckingRegistry(true);
     setRuntimeAvailable(false);
+    setActiveRun(null);
+    setSessionLookupFailed(false);
     setLaunchError(null);
 
-    async function checkAvailability() {
+    async function checkAvailabilityAndSession(): Promise<void> {
       try {
         const registered =
           await listRegisteredExperiences();
@@ -82,16 +97,39 @@ export default function ExperiencePreviewDialog({
           return;
         }
 
-        setRuntimeAvailable(
-          registered.some(
-            (item) =>
-              item.id === experienceId &&
-              item.availability === "available",
-          ),
+        const isAvailable = registered.some(
+          (item) =>
+            item.id === selectedExperienceId &&
+            item.availability === "available",
         );
-      } catch {
+
+        setRuntimeAvailable(isAvailable);
+
+        if (!isAvailable) {
+          return;
+        }
+
+        try {
+          const latestRun =
+            await getLatestDemoRun(selectedExperienceId);
+
+          if (active) {
+            setActiveRun(latestRun);
+          }
+        } catch (cause: unknown) {
+          if (active) {
+            setSessionLookupFailed(true);
+            setLaunchError(
+              `Could not check your saved session: ${getErrorMessage(cause)}`,
+            );
+          }
+        }
+      } catch (cause: unknown) {
         if (active) {
           setRuntimeAvailable(false);
+          setLaunchError(
+            `Could not check experience availability: ${getErrorMessage(cause)}`,
+          );
         }
       } finally {
         if (active) {
@@ -100,15 +138,13 @@ export default function ExperiencePreviewDialog({
       }
     }
 
-    void checkAvailability();
+    void checkAvailabilityAndSession();
 
     return () => {
       active = false;
     };
   }, [experienceId]);
 
-  // Manage modal focus, Escape key,
-  // background scrolling and keyboard focus trapping.
   useEffect(() => {
     if (!experience) {
       return;
@@ -123,12 +159,9 @@ export default function ExperiencePreviewDialog({
       document.body.style.overflow;
 
     document.body.style.overflow = "hidden";
-
     closeButtonRef.current?.focus();
 
-    function handleKeyboard(
-      event: KeyboardEvent,
-    ) {
+    function handleKeyboard(event: KeyboardEvent): void {
       if (event.key === "Escape") {
         event.preventDefault();
         onCloseRef.current();
@@ -166,44 +199,33 @@ export default function ExperiencePreviewDialog({
       }
     }
 
-    document.addEventListener(
-      "keydown",
-      handleKeyboard,
-    );
+    document.addEventListener("keydown", handleKeyboard);
 
     return () => {
-      document.removeEventListener(
-        "keydown",
-        handleKeyboard,
-      );
-
-      document.body.style.overflow =
-        previousOverflow;
-
+      document.removeEventListener("keydown", handleKeyboard);
+      document.body.style.overflow = previousOverflow;
       previouslyFocused?.focus();
     };
   }, [experience?.id]);
 
-  // Nothing to display when there is no experience.
   if (!experience) {
     return null;
   }
 
-  // Capture the narrowed non-null value.
-  // Async handlers use this stable reference.
   const selectedExperience = experience;
 
-  async function handlePrimaryAction() {
-    if (checkingRegistry || launching) {
+  async function handlePrimaryAction(): Promise<void> {
+    if (
+      checkingRegistry ||
+      launching ||
+      sessionLookupFailed
+    ) {
       return;
     }
 
-    // Planned experiences return to the catalogue.
     if (!runtimeAvailable) {
       onClose();
-
       window.location.hash = "/discover";
-
       return;
     }
 
@@ -214,7 +236,6 @@ export default function ExperiencePreviewDialog({
       setLaunchError(
         "This registered experience does not yet have a launch screen.",
       );
-
       return;
     }
 
@@ -222,18 +243,16 @@ export default function ExperiencePreviewDialog({
     setLaunchError(null);
 
     try {
-      const run = await startDemoRun(
-        selectedExperience.id,
-      );
+      const run = activeRun
+        ? await resumeDemoRun(activeRun.runId)
+        : await startDemoRun(selectedExperience.id);
 
       onClose();
 
       window.location.hash =
         `${destination}?runId=${encodeURIComponent(run.runId)}`;
-    } catch (error: unknown) {
-      setLaunchError(
-        getErrorMessage(error),
-      );
+    } catch (cause: unknown) {
+      setLaunchError(getErrorMessage(cause));
     } finally {
       setLaunching(false);
     }
@@ -242,10 +261,16 @@ export default function ExperiencePreviewDialog({
   const primaryLabel = checkingRegistry
     ? "Checking availability..."
     : launching
-      ? "Preparing experience..."
-      : runtimeAvailable
-        ? "Start experience"
-        : "Explore catalogue";
+      ? activeRun
+        ? "Restoring experience..."
+        : "Preparing experience..."
+      : sessionLookupFailed
+        ? "Session unavailable"
+        : activeRun
+          ? "Continue experience"
+          : runtimeAvailable
+            ? "Start experience"
+            : "Explore catalogue";
 
   return (
     <div
@@ -318,7 +343,6 @@ export default function ExperiencePreviewDialog({
                       name="sparkles"
                       size={15}
                     />
-
                     <span>{discovery}</span>
                   </li>
                 ),
@@ -336,23 +360,38 @@ export default function ExperiencePreviewDialog({
 
             <div>
               <span>
-                {runtimeAvailable
-                  ? "EXPERIENCE STATUS"
-                  : "EXPERIENCE ROADMAP"}
+                {activeRun
+                  ? "ACTIVE SESSION"
+                  : runtimeAvailable
+                    ? "EXPERIENCE STATUS"
+                    : "EXPERIENCE ROADMAP"}
               </span>
 
               <strong>
-                {runtimeAvailable
-                  ? "Available to explore now"
-                  : `Planned for ${selectedExperience.phaseLabel}`}
+                {activeRun
+                  ? "Your exploration is ready to continue"
+                  : runtimeAvailable
+                    ? "Available to explore now"
+                    : `Planned for ${selectedExperience.phaseLabel}`}
               </strong>
+
+              {activeRun && (
+                <small>
+                  Challenge {activeRun.currentStep} of{" "}
+                  {activeRun.totalSteps}
+                  {" · "}
+                  {activeRun.completedSteps} completed
+                </small>
+              )}
             </div>
           </div>
 
           <p className="experience-preview-notice">
-            {runtimeAvailable
-              ? "This demonstration runs locally. It does not use an AI model or make network requests."
-              : "This is an experience preview. Interactive execution is not available in this build yet."}
+            {activeRun
+              ? "Your progress is saved locally. Continue where you left off."
+              : runtimeAvailable
+                ? "This demonstration runs locally. It does not use an AI model or make network requests."
+                : "This is an experience preview. Interactive execution is not available in this build yet."}
           </p>
 
           {launchError && (
@@ -369,7 +408,11 @@ export default function ExperiencePreviewDialog({
               type="button"
               className="experience-dialog-primary"
               onClick={() => void handlePrimaryAction()}
-              disabled={checkingRegistry || launching}
+              disabled={
+                checkingRegistry ||
+                launching ||
+                sessionLookupFailed
+              }
             >
               {primaryLabel}
 

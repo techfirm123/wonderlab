@@ -1,12 +1,15 @@
 import {
   useEffect,
+  useRef,
   useState,
 } from "react";
 
 import AppIcon from "../../../components/ui/AppIcon";
 
 import {
-  getDemoRun,
+  abandonDemoRun,
+  getLatestDemoRun,
+  resumeDemoRun,
   startDemoRun,
   submitDemoAnswer,
   getErrorMessage,
@@ -57,42 +60,65 @@ export default function PatternObservatoryPage() {
   const [error, setError] =
     useState<string | null>(null);
 
+  // React StrictMode runs effects an additional time in development.
+  // Keep one initialization promise across that setup/cleanup cycle.
+  const initializationPromiseRef =
+    useRef<Promise<DemoRunView> | null>(null);
+
   useEffect(() => {
     let active = true;
 
-    async function initializeRun() {
-      setLoading(true);
-      setError(null);
-
-      try {
+    if (!initializationPromiseRef.current) {
+      initializationPromiseRef.current = (async () => {
         const existingRunId = readRunId();
 
-        let result: DemoRunView;
-
         if (existingRunId) {
-          result = await getDemoRun(existingRunId);
-        } else {
-          result = await startDemoRun(EXPERIENCE_ID);
-          updateRunUrl(result.runId);
+          // Restore the exact session represented by the URL.
+          return resumeDemoRun(existingRunId);
         }
 
+        // Otherwise, continue the most recent unfinished session.
+        const latestRun =
+          await getLatestDemoRun(EXPERIENCE_ID);
+
+        if (latestRun) {
+          const resumedRun =
+            await resumeDemoRun(latestRun.runId);
+
+          updateRunUrl(resumedRun.runId);
+
+          return resumedRun;
+        }
+
+        const newRun =
+          await startDemoRun(EXPERIENCE_ID);
+
+        updateRunUrl(newRun.runId);
+
+        return newRun;
+      })();
+    }
+
+    const initialization =
+      initializationPromiseRef.current;
+
+    void initialization
+      .then((result) => {
         if (active) {
           setRun(result);
+          setError(null);
         }
-      } catch (cause: unknown) {
+      })
+      .catch((cause: unknown) => {
         if (active) {
-          setError(
-            getErrorMessage(cause),
-          );
+          setError(getErrorMessage(cause));
         }
-      } finally {
+      })
+      .finally(() => {
         if (active) {
           setLoading(false);
         }
-      }
-    }
-
-    void initializeRun();
+      });
 
     return () => {
       active = false;
@@ -120,7 +146,7 @@ export default function PatternObservatoryPage() {
   async function handleAnswer(
     optionId: string,
   ) {
-    if (!run || submitting) {
+    if (!run || submitting || run.status !== "running") {
       return;
     }
 
@@ -142,6 +168,27 @@ export default function PatternObservatoryPage() {
     }
   }
 
+  async function leaveRun() {
+    if (!run || submitting || run.status !== "running") {
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+
+    try {
+      const abandonedRun =
+        await abandonDemoRun(run.runId);
+
+      setRun(abandonedRun);
+      setHintVisible(false);
+    } catch (cause: unknown) {
+      setError(getErrorMessage(cause));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   const progress = run
     ? Math.round(
         (run.completedSteps / run.totalSteps) * 100,
@@ -155,10 +202,12 @@ export default function PatternObservatoryPage() {
       <div className="pattern-topline">
         <div className="pattern-breadcrumb">
           <span>INTELLIGENCE</span>
+
           <AppIcon
             name="chevron-right"
             size={13}
           />
+
           <span>PATTERN OBSERVATORY</span>
         </div>
 
@@ -220,7 +269,7 @@ export default function PatternObservatoryPage() {
           <h3>Preparing your observatory...</h3>
 
           <p>
-            Initializing the local experience runtime.
+            Restoring your local experience session.
           </p>
         </section>
       ) : error && !run ? (
@@ -243,7 +292,11 @@ export default function PatternObservatoryPage() {
             }
           >
             Return to Discover
-            <AppIcon name="arrow-right" size={16} />
+
+            <AppIcon
+              name="arrow-right"
+              size={16}
+            />
           </button>
         </section>
       ) : run?.status === "completed" ? (
@@ -308,6 +361,7 @@ export default function PatternObservatoryPage() {
                 onClick={() => void restartRun()}
               >
                 Explore again
+
                 <AppIcon
                   name="arrow-right"
                   size={16}
@@ -326,6 +380,48 @@ export default function PatternObservatoryPage() {
             </div>
           </div>
         </section>
+      ) : run?.status === "abandoned" ? (
+        <section className="pattern-state-card">
+          <div className="pattern-state-symbol">
+            <AppIcon
+              name="orbit"
+              size={27}
+            />
+          </div>
+
+          <span className="pattern-eyebrow">
+            SESSION ENDED
+          </span>
+
+          <h3>You ended this exploration.</h3>
+
+          <p>
+            Your previous session is safely stored.
+            Start a new exploration whenever curiosity calls.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => void restartRun()}
+          >
+            Start a new exploration
+
+            <AppIcon
+              name="arrow-right"
+              size={16}
+            />
+          </button>
+
+          <button
+            type="button"
+            className="pattern-secondary-button"
+            onClick={() =>
+              window.location.hash = "/discover"
+            }
+          >
+            Back to Discover
+          </button>
+        </section>
       ) : run && challenge ? (
         <>
           <section className="pattern-progress">
@@ -335,6 +431,15 @@ export default function PatternObservatoryPage() {
               <span>
                 {run.completedSteps} OF {run.totalSteps} COMPLETED
               </span>
+
+              <button
+                type="button"
+                className="pattern-hint-button"
+                disabled={submitting}
+                onClick={() => void leaveRun()}
+              >
+                End exploration
+              </button>
             </div>
 
             <div

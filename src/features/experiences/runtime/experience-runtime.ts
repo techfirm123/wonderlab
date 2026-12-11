@@ -37,13 +37,21 @@ export interface DemoAnswerFeedback {
 export interface DemoRunView {
   runId: string;
   experienceId: string;
-  status: "running" | "completed";
+  status: "running" | "completed" | "abandoned";
   currentStep: number;
   completedSteps: number;
   totalSteps: number;
   score: number;
   currentChallenge: DemoChallenge | null;
   lastFeedback: DemoAnswerFeedback | null;
+}
+
+export interface DemoRunEvent {
+  eventId: string;
+  sequence: number;
+  eventType: string;
+  payload: Record<string, unknown>;
+  occurredAtMs: number;
 }
 
 export async function listRegisteredExperiences():
@@ -71,6 +79,24 @@ export async function getDemoRun(
   );
 }
 
+export async function getLatestDemoRun(
+  experienceId: string,
+): Promise<DemoRunView | null> {
+  return invoke<DemoRunView | null>(
+    "get_latest_demo_run",
+    { experienceId },
+  );
+}
+
+export async function resumeDemoRun(
+  runId: string,
+): Promise<DemoRunView> {
+  return invoke<DemoRunView>(
+    "resume_demo_run",
+    { runId },
+  );
+}
+
 export async function submitDemoAnswer(
   runId: string,
   selectedOptionId: string,
@@ -81,6 +107,24 @@ export async function submitDemoAnswer(
       runId,
       selectedOptionId,
     },
+  );
+}
+
+export async function abandonDemoRun(
+  runId: string,
+): Promise<DemoRunView> {
+  return invoke<DemoRunView>(
+    "abandon_demo_run",
+    { runId },
+  );
+}
+
+export async function listDemoRunEvents(
+  runId: string,
+): Promise<DemoRunEvent[]> {
+  return invoke<DemoRunEvent[]>(
+    "list_demo_run_events",
+    { runId },
   );
 }
 
