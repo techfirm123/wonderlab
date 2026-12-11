@@ -1,3 +1,4 @@
+mod ai;
 mod database;
 mod experience_runtime;
 
@@ -25,6 +26,11 @@ pub fn run() {
 
             app.manage(database_state);
 
+            let ai_provider_state =
+                ai::commands::AiProviderState::new().map_err(std::io::Error::other)?;
+
+            app.manage(ai_provider_state);
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -37,7 +43,10 @@ pub fn run() {
             experience_runtime::runtime::resume_demo_run,
             experience_runtime::runtime::submit_demo_answer,
             experience_runtime::runtime::abandon_demo_run,
-            experience_runtime::runtime::list_demo_run_events
+            experience_runtime::runtime::list_demo_run_events,
+            ai::commands::get_local_ai_provider_health,
+            ai::commands::list_local_ai_models,
+            ai::commands::inspect_local_ai_model
         ])
         .run(tauri::generate_context!())
         .expect("error while running WonderLab application");

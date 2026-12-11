@@ -3,6 +3,7 @@ import AppIcon from "../ui/AppIcon";
 
 import HomePage from "../../features/home/HomePage";
 import DiscoverPage from "../../features/discover/DiscoverPage";
+import SettingsPage from "../../features/settings/SettingsPage";
 
 import PatternObservatoryPage from "../../features/experiences/pattern-observatory/PatternObservatoryPage";
 
@@ -27,6 +28,10 @@ export default function WorkspacePage({
 
   if (route === "discover") {
     return <DiscoverPage />;
+  }
+
+  if (route === "settings") {
+    return <SettingsPage />;
   }
 
   if (route === "pattern-observatory") {
