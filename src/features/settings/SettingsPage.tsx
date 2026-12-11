@@ -15,7 +15,9 @@ import {
   type ProviderHealth,
   type AiModelDescriptor,
   type AiModelCapabilities,
-} from "../../../src-tauri/src/ai/ai-provider";
+} from "../ai/ai-provider";
+
+import PreferredModelPanel from "./PreferredModelPanel";
 
 import "./SettingsPage.css";
 
@@ -140,7 +142,7 @@ function ModelCapabilitiesPanel({
           <span>Context length</span>
           <strong>
             {details.contextLength
-              ? details.contextLength.toLocaleString()
+              ? details.contextLength.toLocaleString("en-US")
               : "Not reported"}
           </strong>
         </div>
@@ -299,6 +301,9 @@ export default function SettingsPage() {
   const connected =
     health?.status === "connected";
 
+  const inventoryReady =
+    Boolean(connected && !refreshing && !modelListError);
+
   return (
     <div className="settings-page">
       <header className="settings-page-heading">
@@ -382,9 +387,16 @@ export default function SettingsPage() {
               : "Refresh connection"}
           </button>
 
-          <span className="ai-provider-local-note">
+          <span
+            className={[
+              "ai-provider-local-note",
+              connected
+                ? "ai-provider-local-note--connected"
+                : "ai-provider-local-note--idle",
+            ].join(" ")}
+          >
             <span />
-            LOCAL CONNECTION
+            {connected ? "LOCAL CONNECTION" : "LOCAL ENDPOINT"}
           </span>
         </div>
 
@@ -415,6 +427,12 @@ export default function SettingsPage() {
             </div>
           )}
       </section>
+
+      <PreferredModelPanel
+        models={models}
+        connected={connected}
+        inventoryReady={inventoryReady}
+      />
 
       <section className="ai-model-library">
         <div className="ai-model-library-heading">
@@ -616,9 +634,9 @@ export default function SettingsPage() {
           </p>
 
           <p>
-            This foundation slice performs provider diagnostics
-            and model discovery only. It does not send prompts
-            or generate model responses.
+            This stage supports provider diagnostics, model
+            discovery and local preference storage. It does
+            not send prompts or generate model responses.
           </p>
         </div>
       </section>

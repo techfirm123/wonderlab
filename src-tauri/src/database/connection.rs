@@ -137,7 +137,8 @@ mod tests {
                  WHERE type = 'table' \
                  AND name IN (\
                     'experience_sessions', \
-                    'experience_events'\
+                    'experience_events', \
+                    'ai_preferences'\
                  )",
             )
             .fetch_one(first.pool())
@@ -145,8 +146,8 @@ mod tests {
             .map_err(|error| error.to_string())?;
 
             assert_eq!(
-                table_count, 2,
-                "Both experience persistence tables should exist."
+                table_count, 3,
+                "Experience persistence and AI preference tables should exist."
             );
 
             let migration_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM _sqlx_migrations")
@@ -155,8 +156,8 @@ mod tests {
                 .map_err(|error| error.to_string())?;
 
             assert_eq!(
-                migration_count, 1,
-                "The initial migration should be recorded."
+                migration_count, 2,
+                "Both database migrations should be recorded."
             );
 
             let journal_mode: String = sqlx::query_scalar("PRAGMA journal_mode")
@@ -182,7 +183,7 @@ mod tests {
 
             first.pool.close().await;
 
-            // Reopening must not apply the same migration again.
+            // Reopening must not apply the same migrations again.
             let reopened = initialize_database(&database_path).await?;
 
             let reopened_migration_count: i64 =
@@ -192,7 +193,7 @@ mod tests {
                     .map_err(|error| error.to_string())?;
 
             assert_eq!(
-                reopened_migration_count, 1,
+                reopened_migration_count, 2,
                 "Reopening should not duplicate migrations."
             );
 

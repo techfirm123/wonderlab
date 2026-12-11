@@ -7,7 +7,10 @@ use tauri::Manager;
 // Existing starter command retained for bridge validation.
 #[tauri::command]
 fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
+    format!(
+        "Hello, {}! You've been greeted from the Rust backend!",
+        name
+    )
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -46,7 +49,10 @@ pub fn run() {
             experience_runtime::runtime::list_demo_run_events,
             ai::commands::get_local_ai_provider_health,
             ai::commands::list_local_ai_models,
-            ai::commands::inspect_local_ai_model
+            ai::commands::inspect_local_ai_model,
+            ai::commands::get_ai_preferences,
+            ai::commands::set_preferred_ai_model,
+            ai::commands::clear_preferred_ai_model
         ])
         .run(tauri::generate_context!())
         .expect("error while running WonderLab application");

@@ -1,0 +1,237 @@
+.ai-preferred-model-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 0.9fr);
+  align-items: center;
+  gap: 22px;
+
+  padding: 20px 22px;
+
+  border: 1px solid var(--wl-border);
+  border-radius: var(--wl-radius-lg);
+
+  background:
+    linear-gradient(
+      125deg,
+      rgba(103, 232, 249, 0.045),
+      transparent 48%
+    ),
+    var(--wl-surface);
+}
+
+.ai-preferred-model-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.ai-preferred-model-icon {
+  width: 40px;
+  height: 40px;
+
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+
+  border: 1px solid rgba(167, 139, 250, 0.2);
+  border-radius: 11px;
+
+  background: rgba(167, 139, 250, 0.08);
+  color: var(--wl-violet-bright);
+}
+
+.ai-preferred-model-heading h3 {
+  margin: 5px 0 6px;
+
+  color: var(--wl-white);
+  font-family: var(--wl-font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.ai-preferred-model-heading p {
+  max-width: 430px;
+  margin: 0;
+
+  color: var(--wl-muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.ai-preferred-model-current {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  padding: 11px 13px;
+
+  border: 1px solid var(--wl-border);
+  border-radius: 9px;
+
+  background: rgba(9, 11, 19, 0.3);
+}
+
+.ai-preferred-model-current span,
+.ai-preferred-model-controls label {
+  color: var(--wl-subtle);
+  font-family: var(--wl-font-mono);
+  font-size: 8px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.ai-preferred-model-current strong {
+  overflow-wrap: anywhere;
+
+  color: var(--wl-cyan);
+  font-family: var(--wl-font-mono);
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.ai-preferred-model-controls {
+  grid-column: 1 / -1;
+
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ai-preferred-model-controls select {
+  width: 100%;
+  min-height: 40px;
+
+  padding: 0 12px;
+
+  border: 1px solid var(--wl-border-strong);
+  border-radius: 9px;
+
+  background: var(--wl-surface-raised);
+  color: var(--wl-white);
+
+  font-family: var(--wl-font-body);
+  font-size: 11px;
+}
+
+.ai-preferred-model-controls select:focus-visible {
+  outline: 2px solid var(--wl-cyan);
+  outline-offset: 2px;
+}
+
+.ai-preferred-model-controls select:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ai-preferred-model-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.ai-preferred-model-actions button {
+  min-height: 35px;
+
+  padding: 0 13px;
+
+  border-radius: 8px;
+
+  font-size: 9px;
+  font-weight: 600;
+
+  transition:
+    background var(--wl-transition-fast),
+    border-color var(--wl-transition-fast),
+    opacity var(--wl-transition-fast);
+}
+
+.ai-preferred-model-save {
+  border: 1px solid rgba(103, 232, 249, 0.25);
+
+  background: rgba(103, 232, 249, 0.08);
+  color: var(--wl-cyan);
+}
+
+.ai-preferred-model-save:hover:not(:disabled) {
+  border-color: rgba(103, 232, 249, 0.45);
+  background: rgba(103, 232, 249, 0.14);
+}
+
+.ai-preferred-model-clear {
+  border: 1px solid var(--wl-border);
+
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--wl-muted);
+}
+
+.ai-preferred-model-clear:hover:not(:disabled) {
+  border-color: rgba(251, 143, 155, 0.3);
+  color: var(--wl-danger);
+}
+
+.ai-preferred-model-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.ai-preferred-model-hint,
+.ai-preferred-model-warning,
+.ai-preferred-model-error,
+.ai-preferred-model-success {
+  grid-column: 1 / -1;
+
+  margin: -5px 0 0;
+
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.ai-preferred-model-hint {
+  color: var(--wl-muted);
+}
+
+.ai-preferred-model-warning,
+.ai-preferred-model-error {
+  color: var(--wl-danger);
+}
+
+.ai-preferred-model-success {
+  color: var(--wl-success);
+}
+
+/* Correctly distinguish a reachable local endpoint from
+   an active provider connection in the provider overview. */
+.ai-provider-local-note--idle {
+  color: var(--wl-subtle);
+}
+
+.ai-provider-local-note--idle span {
+  background: var(--wl-subtle);
+  box-shadow: none;
+}
+
+@media (max-width: 780px) {
+  .ai-preferred-model-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-preferred-model-current {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 540px) {
+  .ai-preferred-model-panel {
+    padding: 16px;
+  }
+
+  .ai-preferred-model-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .ai-preferred-model-actions button {
+    width: 100%;
+  }
+}

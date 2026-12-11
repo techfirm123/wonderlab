@@ -36,6 +36,12 @@ export interface AiModelCapabilities {
   quantizationLevel: string | null;
 }
 
+export interface AiPreferences {
+  preferredProviderId: string | null;
+  preferredModelName: string | null;
+  updatedAtMs: number;
+}
+
 export async function getLocalAiProviderHealth():
   Promise<ProviderHealth> {
   return invoke<ProviderHealth>(
@@ -56,6 +62,33 @@ export async function inspectLocalAiModel(
   return invoke<AiModelCapabilities>(
     "inspect_local_ai_model",
     { modelName },
+  );
+}
+
+export async function getAiPreferences():
+  Promise<AiPreferences> {
+  return invoke<AiPreferences>(
+    "get_ai_preferences",
+  );
+}
+
+export async function setPreferredAiModel(
+  providerId: string,
+  modelName: string,
+): Promise<AiPreferences> {
+  return invoke<AiPreferences>(
+    "set_preferred_ai_model",
+    {
+      providerId,
+      modelName,
+    },
+  );
+}
+
+export async function clearPreferredAiModel():
+  Promise<AiPreferences> {
+  return invoke<AiPreferences>(
+    "clear_preferred_ai_model",
   );
 }
 
