@@ -1,0 +1,95 @@
+:root {
+  color-scheme: dark;
+
+  /* Brand colours */
+  --wl-void: #0a0b12;
+  --wl-deep-space: #111522;
+  --wl-nebula: #1c2233;
+
+  --wl-violet: #a78bfa;
+  --wl-violet-bright: #bba5ff;
+  --wl-cyan: #67e8f9;
+  --wl-amber: #fbbf72;
+  --wl-coral: #fb8f9b;
+
+  --wl-white: #f3f2fa;
+  --wl-muted: #aaa9bd;
+  --wl-subtle: #77778c;
+
+  /* Semantic colours */
+  --wl-success: #70d6a2;
+  --wl-warning: #fbbf72;
+  --wl-danger: #fb8f9b;
+  --wl-info: #67e8f9;
+
+  /* Surfaces */
+  --wl-background: var(--wl-void);
+  --wl-surface: var(--wl-deep-space);
+  --wl-surface-raised: var(--wl-nebula);
+
+  --wl-border: rgba(205, 198, 240, 0.11);
+  --wl-border-strong: rgba(205, 198, 240, 0.2);
+
+  --wl-glass: rgba(20, 24, 39, 0.72);
+
+  /* Typography */
+  --wl-font-display:
+    "Avenir Next",
+    "SF Pro Display",
+    "Segoe UI",
+    sans-serif;
+
+  --wl-font-body:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  --wl-font-mono:
+    "SF Mono",
+    "Cascadia Code",
+    monospace;
+
+  --wl-text-xs: 0.72rem;
+  --wl-text-sm: 0.85rem;
+  --wl-text-base: 1rem;
+  --wl-text-lg: 1.2rem;
+  --wl-text-xl: 1.5rem;
+  --wl-text-2xl: 2rem;
+  --wl-text-3xl: 3rem;
+
+  /* Spacing */
+  --wl-space-1: 4px;
+  --wl-space-2: 8px;
+  --wl-space-3: 12px;
+  --wl-space-4: 16px;
+  --wl-space-5: 24px;
+  --wl-space-6: 32px;
+  --wl-space-7: 48px;
+  --wl-space-8: 64px;
+
+  /* Radius */
+  --wl-radius-sm: 8px;
+  --wl-radius-md: 12px;
+  --wl-radius-lg: 18px;
+  --wl-radius-xl: 24px;
+  --wl-radius-pill: 999px;
+
+  /* Shadows */
+  --wl-shadow-card:
+    0 12px 40px rgba(0, 0, 0, 0.22);
+
+  --wl-shadow-glow:
+    0 0 50px rgba(167, 139, 250, 0.13);
+
+  /* Motion */
+  --wl-transition-fast: 150ms ease;
+  --wl-transition-normal: 220ms ease;
+  --wl-transition-slow: 350ms ease;
+
+  /* Layout */
+  --wl-sidebar-width: 230px;
+  --wl-sidebar-collapsed-width: 68px;
+  --wl-content-max: 1440px;
+}
