@@ -56,7 +56,7 @@ class WonderLabApplicationTests {
 
     @Test
     void appliesFlywayMigrations() {
-        assertThat(flyway.info().applied()).hasSize(1);
+        assertThat(flyway.info().applied()).hasSize(2);
 
         Integer tableCount = jdbcTemplate.queryForObject(
             """
