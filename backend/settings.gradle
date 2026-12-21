@@ -1,0 +1,31 @@
+
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'wonderlab-backend'
+
+include(
+    'app',
+
+    'modules:conversation',
+    'modules:spaces',
+    'modules:workspace',
+    'modules:provider',
+    'modules:intelligence',
+
+    'adapters:web',
+    'adapters:persistence-sqlite',
+    'adapters:provider-ollama'
+)
