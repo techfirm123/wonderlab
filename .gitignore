@@ -1,0 +1,42 @@
+
+# Java / Gradle
+.gradle/
+**/build/
+*.class
+hs_err_pid*
+replay_pid*
+
+# Node / pnpm
+node_modules/
+.pnpm-store/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# IDEs
+.idea/
+*.iml
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+
+# Logs
+*.log
+logs/
+*.pid
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local application data
+.local-data/
+wonderlab-data/
+*.sqlite
+*.sqlite3
+*.db
+
+# OS
+.Trashes
