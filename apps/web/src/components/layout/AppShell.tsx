@@ -19,6 +19,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import BackendStatus from "../../features/system/BackendStatus";
+import { useSpaces } from "../../features/spaces/SpacesContext";
 
 const primaryNavigation = [
   { label: "Discover", path: "/discover", icon: Compass },
@@ -27,15 +28,12 @@ const primaryNavigation = [
   { label: "Accomplish", path: "/accomplish", icon: Target },
 ];
 
-const spaces = [
-  { id: "research-lab", name: "Research Lab", color: "violet" },
-  { id: "learning-space", name: "Learning Space", color: "blue" },
-  { id: "ideas-workspace", name: "Ideas Workspace", color: "amber" },
-];
+const spaceColors = ["violet", "blue", "amber"];
 
 export default function AppShell() {
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
+  const { spaces, loading, error, refresh } = useSpaces();
 
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -93,6 +91,7 @@ export default function AppShell() {
               className="icon-button subtle"
               type="button"
               aria-label="Create a Space"
+              title="Create a Space"
               onClick={() => navigate("/spaces/new")}
             >
               <Plus size={16} />
@@ -100,16 +99,38 @@ export default function AppShell() {
           </div>
 
           <nav className="space-nav" aria-label="Your Spaces">
-            {spaces.map((space) => (
+            {loading && (
+              <span className="space-list-state">Loading Spaces…</span>
+            )}
+
+            {!loading && error && (
+              <div className="space-list-state space-list-error">
+                <span>Spaces unavailable</span>
+                <button type="button" onClick={() => void refresh()}>
+                  Retry
+                </button>
+              </div>
+            )}
+
+            {!loading && !error && spaces.length === 0 && (
+              <span className="space-list-state">
+                No Spaces yet
+              </span>
+            )}
+
+            {!loading && !error && spaces.map((space, index) => (
               <NavLink
                 key={space.id}
                 to={`/spaces/${space.id}`}
                 className={({ isActive }) =>
                   `space-link${isActive ? " active" : ""}`
                 }
+                title={space.name}
               >
-                <span className={`space-dot ${space.color}`} />
-                {space.name}
+                <span
+                  className={`space-dot ${spaceColors[index % spaceColors.length]}`}
+                />
+                <span className="space-link-name">{space.name}</span>
               </NavLink>
             ))}
           </nav>
