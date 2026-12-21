@@ -5,7 +5,6 @@ plugins {
 }
 
 dependencies {
-
     implementation platform(
         "org.springframework.boot:spring-boot-dependencies:${rootProject.ext.springBootVersion}"
     )
@@ -31,4 +30,57 @@ dependencies {
     testImplementation 'org.springframework.modulith:spring-modulith-core:2.2.0'
 
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+}
+
+// Build the React frontend as part of the backend application build.
+def repositoryRoot = rootProject.projectDir.parentFile
+def frontendProject = new File(repositoryRoot, 'apps/web')
+def frontendDist = new File(frontendProject, 'dist')
+
+def generatedFrontendResources =
+    layout.buildDirectory.dir('generated-resources/frontend')
+
+tasks.register('buildFrontend', Exec) {
+    group = 'build'
+    description = 'Builds the WonderLab React frontend.'
+
+    workingDir repositoryRoot
+
+    commandLine(
+        'pnpm',
+        '--filter',
+        '@wonderlab/web',
+        'build'
+    )
+
+    inputs.dir(new File(frontendProject, 'src'))
+    inputs.file(new File(frontendProject, 'package.json'))
+    inputs.file(new File(frontendProject, 'index.html'))
+    inputs.file(new File(frontendProject, 'vite.config.ts'))
+    inputs.file(new File(repositoryRoot, 'pnpm-lock.yaml'))
+
+    outputs.dir(frontendDist)
+}
+
+tasks.register('copyFrontendToResources', Copy) {
+    group = 'build'
+    description = 'Copies the React build into Spring Boot static resources.'
+
+    dependsOn tasks.named('buildFrontend')
+
+    from(frontendDist)
+    into(generatedFrontendResources.map { it.dir('static') })
+}
+
+sourceSets {
+    main {
+        resources {
+            srcDir generatedFrontendResources
+        }
+    }
+}
+
+tasks.named('processResources') {
+    dependsOn tasks.named('copyFrontendToResources')
 }

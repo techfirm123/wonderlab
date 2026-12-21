@@ -4,6 +4,12 @@ plugins {
 }
 
 dependencies {
+    implementation platform(
+        "org.springframework.boot:spring-boot-dependencies:${rootProject.ext.springBootVersion}"
+    )
+
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+
     implementation project(':modules:conversation')
     implementation project(':modules:spaces')
     implementation project(':modules:workspace')

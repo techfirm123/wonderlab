@@ -18,6 +18,7 @@ import {
   Outlet,
   useNavigate,
 } from "react-router-dom";
+import BackendStatus from "../../features/system/BackendStatus";
 
 const primaryNavigation = [
   { label: "Discover", path: "/discover", icon: Compass },
@@ -164,6 +165,8 @@ export default function AppShell() {
               />
               <kbd>↵</kbd>
             </form>
+
+            <BackendStatus />
 
             <button
               className="icon-button notification-button"
