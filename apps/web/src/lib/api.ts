@@ -32,16 +32,16 @@ export class ApiRequestError extends Error {
   }
 }
 
-export async function apiGet<T>(
+async function request<T>(
   path: string,
-  signal?: AbortSignal,
+  init: RequestInit,
 ): Promise<ApiResponse<T>> {
   const response = await fetch(path, {
-    method: "GET",
+    ...init,
     headers: {
       Accept: "application/json",
+      ...init.headers,
     },
-    signal,
   });
 
   const payload: unknown = await response.json();
@@ -52,4 +52,40 @@ export async function apiGet<T>(
   }
 
   return payload as ApiResponse<T>;
+}
+
+export function apiGet<T>(
+  path: string,
+  signal?: AbortSignal,
+): Promise<ApiResponse<T>> {
+  return request<T>(path, {
+    method: "GET",
+    signal,
+  });
+}
+
+export function apiPost<T>(
+  path: string,
+  body?: unknown,
+): Promise<ApiResponse<T>> {
+  return request<T>(path, {
+    method: "POST",
+    headers: body === undefined
+      ? {}
+      : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+export function apiPatch<T>(
+  path: string,
+  body: unknown,
+): Promise<ApiResponse<T>> {
+  return request<T>(path, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
 }
