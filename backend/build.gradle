@@ -1,0 +1,37 @@
+
+plugins {
+    id 'org.springframework.boot' version '4.2.1' apply false
+}
+
+ext {
+    springBootVersion = '4.2.1'
+    javaVersion = 21
+}
+
+allprojects {
+    group = 'com.wonderlab'
+    version = '0.1.0-SNAPSHOT'
+}
+
+subprojects {
+
+    plugins.withId('java') {
+
+        java {
+            toolchain {
+                languageVersion = JavaLanguageVersion.of(
+                    rootProject.ext.javaVersion
+                )
+            }
+        }
+
+        tasks.withType(JavaCompile).configureEach {
+            options.encoding = 'UTF-8'
+            options.release = rootProject.ext.javaVersion
+        }
+
+        tasks.withType(Test).configureEach {
+            useJUnitPlatform()
+        }
+    }
+}

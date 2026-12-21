@@ -1,0 +1,30 @@
+
+plugins {
+    id 'java'
+    id 'org.springframework.boot'
+}
+
+dependencies {
+
+    implementation platform(
+        "org.springframework.boot:spring-boot-dependencies:${rootProject.ext.springBootVersion}"
+    )
+
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+
+    // Core modules
+    implementation project(':modules:conversation')
+    implementation project(':modules:spaces')
+    implementation project(':modules:workspace')
+    implementation project(':modules:provider')
+    implementation project(':modules:intelligence')
+
+    // Infrastructure adapters
+    implementation project(':adapters:web')
+    implementation project(':adapters:persistence-sqlite')
+    implementation project(':adapters:provider-ollama')
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

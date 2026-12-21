@@ -1,0 +1,10 @@
+
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+    implementation project(':modules:conversation')
+    implementation project(':modules:spaces')
+    implementation project(':modules:workspace')
+}

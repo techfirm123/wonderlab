@@ -10,30 +10,42 @@ WonderLab requires multiple interconnected capabilities,
 including conversations, Spaces, intelligence,
 providers, memory and execution.
 
-Deploying these independently at the beginning
-would create unnecessary infrastructure complexity.
+Independent service deployment would introduce
+unnecessary infrastructure complexity initially.
+
+However, a single unstructured application module
+would make domain boundaries difficult to maintain.
 
 ## Decision
 
-Implement the backend as a modular monolith.
+Implement the backend as a modular monolith
+using a Gradle multi-project build.
 
-Use explicit domain and application boundaries
-within a single Spring Boot application.
+Use one executable Spring Boot application.
 
-Start with one Gradle application module.
+Organise backend code into:
+
+- Core product modules.
+- Infrastructure adapter modules.
+- An application composition root.
+
+Each project has an explicit responsibility
+and controlled dependencies.
 
 ## Consequences
 
 Positive:
-- Simple development and deployment.
-- Easier integration testing.
-- Local-first operation.
 - Clear domain ownership.
+- Independently testable modules.
+- Enforced compile-time dependencies.
+- Simple local deployment.
+- Easier future module extraction.
 - Lower operational complexity.
 
 Negative:
-- Requires discipline to enforce boundaries.
-- Independent deployment is not initially possible.
+- Requires dependency discipline.
+- Cross-module changes need coordination.
+- More initial build configuration.
 
-Gradle module extraction can be considered
-when actual requirements justify it.
+Independent deployment is not part of
+the initial architecture.

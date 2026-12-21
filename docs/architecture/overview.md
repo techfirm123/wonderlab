@@ -5,13 +5,13 @@
 
 WonderLab uses a local-first modular monolith.
 
-The backend is a single Java application with explicit
-domain boundaries.
+The backend is a Gradle multi-project build deployed
+as one Spring Boot application.
 
-The frontend is an independent React client served
-by Spring Boot in production.
+Each project represents a deliberate product,
+application or infrastructure boundary.
 
-Microservices are deliberately excluded from the initial architecture.
+Microservices are deliberately excluded initially.
 
 ## 2. Architectural Layers
 
@@ -44,34 +44,48 @@ Microservices are deliberately excluded from the initial architecture.
 - Filesystem storage
 - External tool integrations
 
-## 3. Backend Domain Boundaries
+## 3. Backend Gradle Projects
 
-The backend will evolve around these domains:
+### Application
+- app
 
-- Identity
-- Conversation
-- Space
-- Workspace
-- Intelligence
-- Context
-- Memory
-- Provider
-- Execution
-- Artifact
-- Activity
-- Security
+### Core Product Modules
+- conversation
+- spaces
+- workspace
+- provider
+- intelligence
 
-These are logical boundaries, not mandatory
-independent Gradle modules.
+### Infrastructure Adapters
+- web
+- persistence-sqlite
+- provider-ollama
+
+Each core module owns its domain logic and
+public application contracts.
+
+Infrastructure adapters implement the
+contracts exposed by core modules.
+
+The app project composes the modules
+into one executable Spring Boot application.
 
 ## 4. Dependency Rules
 
-1. Controllers depend on application services.
-2. Application services coordinate domain operations.
-3. Domain logic must not depend on infrastructure frameworks.
-4. Infrastructure implements application/domain interfaces.
-5. Provider-specific types must not leak into core domain contracts.
-6. The intelligence runtime must not depend on React.
+1. No circular Gradle project dependencies.
+2. Modules expose deliberate public APIs.
+3. Internal implementation packages must not
+   be accessed by other modules.
+4. Domain logic must not depend on infrastructure.
+5. Infrastructure implements application/domain
+   contracts.
+6. Provider-specific types must not leak into
+   core provider contracts.
+7. The intelligence runtime must not depend
+   on React.
+8. The app module is the composition root.
+9. Cross-module persistence access is prohibited.
+10. Shared code must remain minimal.
 
 ## 5. Application Runtime
 
@@ -87,8 +101,8 @@ Initial deployment:
 
 The server binds to loopback only.
 
-The selected local port must be communicated
-through a runtime descriptor.
+The selected local port will eventually be
+communicated through a runtime descriptor.
 
 ## 6. Dynamic Workspace Architecture
 
