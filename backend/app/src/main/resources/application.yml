@@ -3,9 +3,21 @@ spring:
   application:
     name: wonderlab
 
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+    clean-disabled: true
+
 server:
   address: 127.0.0.1
   port: 8080
+
+wonderlab:
+  persistence:
+    sqlite:
+      data-directory: ${WONDERLAB_DATA_DIR:${user.home}/.wonderlab/data}
+      database-filename: wonderlab.sqlite3
 
 logging:
   level:
