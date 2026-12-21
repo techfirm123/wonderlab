@@ -1,0 +1,16 @@
+
+{
+  "name": "wonderlab",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "web:dev": "pnpm --filter @wonderlab/web dev",
+    "web:build": "pnpm --filter @wonderlab/web build",
+    "web:typecheck": "pnpm --filter @wonderlab/web typecheck",
+    "web:preview": "pnpm --filter @wonderlab/web preview"
+  }
+}
